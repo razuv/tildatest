@@ -18,4 +18,27 @@ for(const layout of ['left','right','top','bottom']){
  }
 }
 assert.ok(toolbar(0,base).includes('Контент'))
+const nodes = {head:{},quick:{},modal:{
+  addEventListener(){},showModal(){this.open=true},querySelector(){return null},focus(){}
+}}
+const ui = new Function('document',script.split('/*INIT*/')[0]+';return {header,moreMenu,panel,library,nativeIcons}')({
+  getElementById:id=>nodes[id],addEventListener(){}
+})
+ui.header()
+const controls = nodes.head.innerHTML+nodes.quick.innerHTML+toolbar(0,base)
+const button = label=>controls.split('<button ').find(b=>b.includes('aria-label="'+label+'"')).split('>')[0]
+for(const label of ['Опубликовать','Мои сайты','Настройки страницы','ZERO','Vibe','Действия','Избранное','Лид','Варианты заголовка']){
+  assert.match(button(label), /aria-disabled="true"/)
+  assert.doesNotMatch(button(label), /onclick/)
+}
+for(const label of ['Настройки','Контент','Варианты блока','Предпросмотр','Телефон','Компьютер','Ещё','Добавить блок']) assert.match(button(label), /onclick/)
+ui.moreMenu()
+assert.doesNotMatch(nodes.modal.innerHTML,/onclick/)
+ui.panel(0,0)
+assert.match(nodes.modal.innerHTML,/Расположение элементов/)
+ui.panel(0,1)
+assert.match(nodes.modal.innerHTML,/Заголовок блока/)
+ui.library(0)
+assert.match(nodes.modal.innerHTML,/insertBlock/)
+for(const svg of Object.values(ui.nativeIcons)) assert.doesNotMatch(svg,/undefined|<script/)
 console.log('OK')
